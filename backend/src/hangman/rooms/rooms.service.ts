@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { Player, Room, RoomOptions } from "./rooms.types";
+import { Player, PublicRoom, Room, RoomOptions } from "./rooms.types";
 import { createGame } from "../game/game.engine";
 
 @Injectable()
@@ -25,6 +25,11 @@ export class RoomsService {
 
   get(roomId: string): Room | undefined {
     return this.rooms.get(roomId);
+  }
+
+  getPublic(room: Room): PublicRoom {
+    const { game, ...publicRoom } = room;
+    return publicRoom;
   }
 
   join(roomId: string, player: Player): Room | undefined {

@@ -15,9 +15,13 @@ export interface Room {
   game: Game | null;
 }
 
+export type PublicRoom = Omit<Room, "game">;
+
 export type RoomOptions = Pick<Room, "difficulty" | "lives">;
 
-export type RoomResponse = { isOk: true; room: Room } | { isOk: false; error: RoomErrorCode };
+export type RoomResponse = { isOk: true; room: PublicRoom } | { isOk: false; error: RoomErrorCode };
+
+export type ServerRoomResponse = { isOk: true; room: Room } | { isOk: false; error: RoomErrorCode };
 
 export type RoomAckResponse = { isOk: true } | { isOk: false; error: RoomErrorCode };
 

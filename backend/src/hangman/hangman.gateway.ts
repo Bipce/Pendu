@@ -12,7 +12,7 @@ import { plainToInstance } from "class-transformer";
 import { JoinDto } from "./dto/join.dto";
 import { validateSync } from "class-validator";
 import { RoomsService } from "./rooms/rooms.service";
-import type { Player, RoomAckResponse, RoomResponse } from "./rooms/rooms.types";
+import type { Player, RoomAckResponse, RoomResponse, ServerRoomResponse } from "./rooms/rooms.types";
 import {
   ClientToServerEvents,
   type HangmanSocket,
@@ -50,7 +50,10 @@ export class HangmanGateway implements OnGatewayConnection, OnGatewayDisconnect 
     if (!client.data.roomId) return;
 
     const room = this.roomsService.leave(client.data.roomId, client.id);
-    if (room) this.server.to(room.id).emit("room_updated", room);
+    if (!room) return;
+
+    const publicRoom = this.roomsService.getPublic(room);
+    this.server.to(room.id).emit("room_updated", publicRoom);
   }
 
   @SubscribeMessage("create_room")
@@ -61,7 +64,9 @@ export class HangmanGateway implements OnGatewayConnection, OnGatewayDisconnect 
     await client.join(room.id);
     client.data.roomId = room.id;
 
-    return { isOk: true, room };
+    const publicRoom = this.roomsService.getPublic(room);
+
+    return { isOk: true, room: publicRoom };
   }
 
   @SubscribeMessage("join_room")
@@ -77,10 +82,13 @@ export class HangmanGateway implements OnGatewayConnection, OnGatewayDisconnect 
 
     this.roomsService.join(data.roomId, player);
     await client.join(data.roomId);
-    client.data.roomId = room.id;
-    client.to(room.id).emit("room_updated", room);
 
-    return { isOk: true, room };
+    const publicRoom = this.roomsService.getPublic(room);
+
+    client.data.roomId = room.id;
+    client.to(room.id).emit("room_updated", publicRoom);
+
+    return { isOk: true, room: publicRoom };
   }
 
   @SubscribeMessage("set_options")
@@ -90,7 +98,9 @@ export class HangmanGateway implements OnGatewayConnection, OnGatewayDisconnect 
 
     const room = res.room;
     this.roomsService.setOptions(room.id, data);
-    this.server.to(room.id).emit("room_updated", room);
+
+    const publicRoom = this.roomsService.getPublic(room);
+    this.server.to(room.id).emit("room_updated", publicRoom);
 
     return { isOk: true };
   }
@@ -102,12 +112,14 @@ export class HangmanGateway implements OnGatewayConnection, OnGatewayDisconnect 
 
     const room = res.room;
     this.roomsService.startGame(room.id);
-    this.server.to(room.id).emit("room_updated", room);
+
+    const publicRoom = this.roomsService.getPublic(room);
+    this.server.to(room.id).emit("room_updated", publicRoom);
 
     return { isOk: true };
   }
 
-  private getPlayerRoom(client: HangmanSocket): RoomResponse {
+  private getPlayerRoom(client: HangmanSocket): ServerRoomResponse {
     const roomId = client.data.roomId;
     if (!roomId) return { isOk: false, error: "ROOM_NOT_FOUND" };
 
@@ -117,7 +129,7 @@ export class HangmanGateway implements OnGatewayConnection, OnGatewayDisconnect 
     return { isOk: true, room };
   }
 
-  private getHostWaitingRoom(client: HangmanSocket): RoomResponse {
+  private getHostWaitingRoom(client: HangmanSocket): ServerRoomResponse {
     const res = this.getPlayerRoom(client);
     if (!res.isOk) return res;
 
