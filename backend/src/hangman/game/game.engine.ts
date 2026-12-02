@@ -1,4 +1,4 @@
-import { Game, GameResponse, GameStatus } from "./game.types";
+import { Game, GameResponse, GameStatus, PublicGame } from "./game.types";
 import { Difficulty, RoomOptions } from "../rooms/rooms.types";
 import { WORDS } from "./game.words";
 
@@ -36,6 +36,21 @@ export const guessLetter = (game: Game, letter: string): GameResponse => {
   game.guessedLetters.push(normalizedLetter);
 
   return { isOk: true };
+};
+
+export const getPublicGame = (game: Game): PublicGame => {
+  const maskedWord = getMaskedWord(game);
+  const wrongLetters = getWrongLetters(game);
+  const remainingLives = getRemainingLives(game);
+  const status = getStatus(game);
+
+  return {
+    maskedWord,
+    wrongLetters,
+    remainingLives,
+    maxLives: game.maxLives,
+    status,
+  };
 };
 
 export const getRandomWord = (difficulty: Difficulty): string => {
