@@ -27,7 +27,12 @@ export const getStatus = (game: Game): GameStatus => {
 };
 
 export const guessLetter = (game: Game, letter: string): GameResponse => {
+  const isString = typeof letter === "string";
+  if (!isString) return { isOk: false, error: "INVALID_LETTER" };
+
   const normalizedLetter = letter.toLowerCase();
+  const isOneLetter = /^[a-z]$/.test(normalizedLetter);
+  if (!isOneLetter) return { isOk: false, error: "INVALID_LETTER" };
 
   const status = getStatus(game);
   if (status !== "PLAYING") return { isOk: false, error: "GAME_FINISHED" };
