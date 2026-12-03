@@ -2,10 +2,12 @@ import { create } from "zustand";
 import { socket } from "../socket/socket.ts";
 import type { Player, Room, RoomAckResponse, RoomResponse } from "../types/room.types.ts";
 import type { AuthPayload, JoinRoomPayload, SetOptionsPayload } from "../socket/socket.types.ts";
+import type { Game } from "../types/game.types.ts";
 
 interface HangmanState {
   isConnected: boolean;
   room: Room | undefined;
+  game: Game | undefined;
   localPlayer: Player | undefined;
   connect: (username: string) => void;
   disconnect: () => void;
@@ -18,6 +20,7 @@ interface HangmanState {
 export const useHangmanStore = create<HangmanState>(set => ({
   isConnected: false,
   room: undefined,
+  game: undefined,
   localPlayer: undefined,
 
   connect: username => {

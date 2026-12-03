@@ -1,8 +1,10 @@
 import { Socket } from "socket.io-client";
 import type { Room, RoomAckResponse, RoomOptions, RoomResponse } from "../types/room.types.ts";
+import type { Game } from "../types/game.types.ts";
 
 export interface ServerToClientEvents {
   room_updated: (room: Room) => void;
+  game_updated: (game: Game) => void;
 }
 
 export interface ClientToServerEvents {

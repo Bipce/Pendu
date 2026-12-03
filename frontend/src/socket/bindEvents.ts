@@ -9,7 +9,8 @@ socket.on("connect", () =>
   }),
 );
 socket.on("disconnect", () =>
-  useHangmanStore.setState({ isConnected: false, room: undefined, localPlayer: undefined }),
+  useHangmanStore.setState({ isConnected: false, room: undefined, game: undefined, localPlayer: undefined }),
 );
 
 socket.on("room_updated", room => useHangmanStore.setState({ room }));
+socket.on("game_updated", game => useHangmanStore.setState({ game }));
