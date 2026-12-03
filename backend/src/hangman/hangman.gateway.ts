@@ -13,14 +13,16 @@ import { JoinDto } from "./dto/join.dto";
 import { validateSync } from "class-validator";
 import { RoomsService } from "./rooms/rooms.service";
 import type { Player, RoomAckResponse, RoomResponse, ServerRoomResponse } from "./rooms/rooms.types";
-import {
+import type {
   ClientToServerEvents,
-  type HangmanSocket,
-  type JoinRoomPayload,
+  GuessLetterPayload,
+  HangmanSocket,
+  JoinRoomPayload,
   ServerToClientEvents,
-  type SetOptionsPayload,
+  SetOptionsPayload,
 } from "./hangman.socket.types";
-import { getPublicGame } from "./game/game.engine";
+import { getPublicGame, guessLetter } from "./game/game.engine";
+import type { GameAckResponse } from "./game/game.types";
 
 @WebSocketGateway({ cors: { origin: "http://localhost:5173" } })
 export class HangmanGateway implements OnGatewayConnection, OnGatewayDisconnect {
@@ -119,6 +121,23 @@ export class HangmanGateway implements OnGatewayConnection, OnGatewayDisconnect 
 
     const publicRoom = this.roomsService.getPublic(room);
     this.server.to(room.id).emit("room_updated", publicRoom);
+
+    return { isOk: true };
+  }
+
+  @SubscribeMessage("guess_letter")
+  guessLetter(@ConnectedSocket() client: HangmanSocket, @MessageBody() data: GuessLetterPayload): GameAckResponse {
+    const roomRes = this.getPlayerRoom(client);
+    if (!roomRes.isOk) return roomRes;
+
+    const { room } = roomRes;
+    if (!room.game) return { isOk: false, error: "GAME_NOT_STARTED" };
+
+    const gameRes = guessLetter(room.game, data?.letter);
+    if (!gameRes.isOk) return gameRes;
+
+    const publicGame = getPublicGame(room.game);
+    this.server.to(room.id).emit("game_updated", publicGame);
 
     return { isOk: true };
   }

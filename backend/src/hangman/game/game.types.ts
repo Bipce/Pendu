@@ -1,3 +1,5 @@
+import { RoomErrorCode } from "../rooms/rooms.types";
+
 export interface Game {
   word: string;
   guessedLetters: string[];
@@ -17,3 +19,5 @@ export type GameStatus = "PLAYING" | "WON" | "LOST";
 export type GameError = "GAME_FINISHED" | "ALREADY_GUESSED" | "INVALID_LETTER";
 
 export type GameResponse = { isOk: true } | { isOk: false; error: GameError };
+
+export type GameAckResponse = { isOk: true } | { isOk: false; error: RoomErrorCode | GameError };
