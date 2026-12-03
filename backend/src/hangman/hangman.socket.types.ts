@@ -1,8 +1,10 @@
-import { PublicRoom, RoomAckResponse, RoomOptions, RoomResponse } from "./rooms/rooms.types";
 import { DefaultEventsMap, Socket } from "socket.io";
+import { PublicRoom, RoomAckResponse, RoomOptions, RoomResponse } from "./rooms/rooms.types";
+import { PublicGame } from "./game/game.types";
 
 export interface ServerToClientEvents {
   room_updated: (room: PublicRoom) => void;
+  game_updated: (game: PublicGame) => void;
 }
 
 export interface ClientToServerEvents {

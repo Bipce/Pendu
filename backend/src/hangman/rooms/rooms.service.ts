@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { Player, PublicRoom, Room, RoomOptions } from "./rooms.types";
+import { Game } from "../game/game.types";
 import { createGame } from "../game/game.engine";
 
 @Injectable()
@@ -68,13 +69,12 @@ export class RoomsService {
     return room;
   }
 
-  startGame(roomId: string): Room | undefined {
-    const room = this.get(roomId);
-    if (!room) return undefined;
-
+  startGame(room: Room): Game {
     room.status = "PLAYING";
-    room.game = createGame(room);
 
-    return room;
+    const game = createGame(room);
+    room.game = game;
+
+    return game;
   }
 }

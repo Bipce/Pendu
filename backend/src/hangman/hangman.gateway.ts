@@ -20,6 +20,7 @@ import {
   ServerToClientEvents,
   type SetOptionsPayload,
 } from "./hangman.socket.types";
+import { getPublicGame } from "./game/game.engine";
 
 @WebSocketGateway({ cors: { origin: "http://localhost:5173" } })
 export class HangmanGateway implements OnGatewayConnection, OnGatewayDisconnect {
@@ -111,7 +112,10 @@ export class HangmanGateway implements OnGatewayConnection, OnGatewayDisconnect 
     if (!res.isOk) return res;
 
     const room = res.room;
-    this.roomsService.startGame(room.id);
+    const game = this.roomsService.startGame(room);
+
+    const publicGame = getPublicGame(game);
+    this.server.to(room.id).emit("game_updated", publicGame);
 
     const publicRoom = this.roomsService.getPublic(room);
     this.server.to(room.id).emit("room_updated", publicRoom);
