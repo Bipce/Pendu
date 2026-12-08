@@ -1,5 +1,5 @@
 import { socket } from "./socket.ts";
-import { useHangmanStore } from "../store/hangmanStore.ts";
+import { initialState, useHangmanStore } from "../store/hangmanStore.ts";
 import type { AuthPayload } from "./socket.types.ts";
 
 socket.on("connect", () =>
@@ -8,9 +8,7 @@ socket.on("connect", () =>
     localPlayer: { id: socket.id!, username: (socket.auth as AuthPayload).username },
   }),
 );
-socket.on("disconnect", () =>
-  useHangmanStore.setState({ isConnected: false, room: undefined, game: undefined, localPlayer: undefined }),
-);
+socket.on("disconnect", () => useHangmanStore.setState(initialState));
 
 socket.on("room_updated", room => useHangmanStore.setState({ room }));
 socket.on("game_updated", game => useHangmanStore.setState({ game }));

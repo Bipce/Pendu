@@ -4,11 +4,14 @@ import type { Player, Room, RoomAckResponse, RoomResponse } from "../types/room.
 import type { AuthPayload, JoinRoomPayload, SetOptionsPayload } from "../socket/socket.types.ts";
 import type { Game } from "../types/game.types.ts";
 
-interface HangmanState {
+interface HangmanData {
   isConnected: boolean;
   room: Room | undefined;
   game: Game | undefined;
   localPlayer: Player | undefined;
+}
+
+interface HangmanActions {
   connect: (username: string) => void;
   disconnect: () => void;
   createRoom: () => Promise<void>;
@@ -17,11 +20,17 @@ interface HangmanState {
   startGame: () => Promise<RoomAckResponse>;
 }
 
-export const useHangmanStore = create<HangmanState>(set => ({
+type HangmanState = HangmanData & HangmanActions;
+
+export const initialState: HangmanData = {
   isConnected: false,
   room: undefined,
   game: undefined,
   localPlayer: undefined,
+};
+
+export const useHangmanStore = create<HangmanState>(set => ({
+  ...initialState,
 
   connect: username => {
     socket.auth = { username } satisfies AuthPayload;
