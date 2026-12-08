@@ -1,6 +1,6 @@
 import { Socket } from "socket.io-client";
 import type { Room, RoomAckResponse, RoomOptions, RoomResponse } from "../types/room.types.ts";
-import type { Game } from "../types/game.types.ts";
+import type { Game, GameAckResponse } from "../types/game.types.ts";
 
 export interface ServerToClientEvents {
   room_updated: (room: Room) => void;
@@ -12,10 +12,15 @@ export interface ClientToServerEvents {
   join_room: (payload: JoinRoomPayload, ack: (res: RoomResponse) => void) => void;
   set_options: (payload: SetOptionsPayload, ack: (res: RoomAckResponse) => void) => void;
   start_game: (ack: (res: RoomAckResponse) => void) => void;
+  guess_letter: (payload: GuessLetterPayload, ack: (res: GameAckResponse) => void) => void;
 }
 
 export interface JoinRoomPayload {
   roomId: string;
+}
+
+export interface GuessLetterPayload {
+  letter: string;
 }
 
 export type SetOptionsPayload = Partial<RoomOptions>;

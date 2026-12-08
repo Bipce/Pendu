@@ -18,7 +18,7 @@ export type RoomResponse = { isOk: true; room: Room } | { isOk: false; error: Ro
 
 export type RoomAckResponse = { isOk: true } | { isOk: false; error: RoomErrorCode };
 
-export type RoomErrorCode = "ROOM_NOT_FOUND" | "NOT_HOST" | "GAME_ALREADY_STARTED";
+export type RoomErrorCode = "ROOM_NOT_FOUND" | "NOT_HOST" | "GAME_ALREADY_STARTED" | "GAME_NOT_STARTED";
 
 export type RoomStatus = "WAITING" | "PLAYING" | "FINISHED";
 
