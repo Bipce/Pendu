@@ -77,4 +77,8 @@ export class RoomsService {
 
     return game;
   }
+
+  finishGame(room: Room): void {
+    room.status = "FINISHED";
+  }
 }

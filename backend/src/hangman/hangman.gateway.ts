@@ -139,6 +139,13 @@ export class HangmanGateway implements OnGatewayConnection, OnGatewayDisconnect 
     const publicGame = getPublicGame(room.game);
     this.server.to(room.id).emit("game_updated", publicGame);
 
+    if (publicGame.status !== "PLAYING") {
+      this.roomsService.finishGame(room);
+
+      const publicRoom = this.roomsService.getPublic(room);
+      this.server.to(room.id).emit("room_updated", publicRoom);
+    }
+
     return { isOk: true };
   }
 
