@@ -13,7 +13,7 @@ export const getWrongLetters = ({ guessedLetters, word }: Game): string[] => {
 
 export const getRemainingLives = (game: Game): number => {
   const wrongLettersLength = getWrongLetters(game).length;
-  return game.maxLives - wrongLettersLength;
+  return game.maxLives - wrongLettersLength - game.wrongWords.length;
 };
 
 export const getStatus = (game: Game): GameStatus => {
@@ -43,15 +43,40 @@ export const guessLetter = (game: Game, letter: string): GameResponse => {
   return { isOk: true };
 };
 
+export const guessWord = (game: Game, word: string): GameResponse => {
+  const isString = typeof word === "string";
+  if (!isString) return { isOk: false, error: "INVALID_WORD" };
+
+  const normalizedWord = word.toLowerCase();
+  const isWordValid = /^[a-z]+$/.test(normalizedWord) && normalizedWord.length === game.word.length;
+  if (!isWordValid) return { isOk: false, error: "INVALID_WORD" };
+
+  const status = getStatus(game);
+  if (status !== "PLAYING") return { isOk: false, error: "GAME_FINISHED" };
+
+  if (game.wrongWords.includes(normalizedWord)) return { isOk: false, error: "WORD_ALREADY_GUESSED" };
+  if (game.word === normalizedWord) {
+    for (const letter of normalizedWord) {
+      if (!game.guessedLetters.includes(letter)) game.guessedLetters.push(letter);
+    }
+  } else {
+    game.wrongWords.push(normalizedWord);
+  }
+
+  return { isOk: true };
+};
+
 export const getPublicGame = (game: Game): PublicGame => {
   const maskedWord = getMaskedWord(game);
   const wrongLetters = getWrongLetters(game);
+  const wrongWords = game.wrongWords;
   const remainingLives = getRemainingLives(game);
   const status = getStatus(game);
 
   return {
     maskedWord,
     wrongLetters,
+    wrongWords,
     remainingLives,
     maxLives: game.maxLives,
     status,
@@ -68,7 +93,8 @@ export const getRandomWord = (difficulty: Difficulty): string => {
 export const createGame = ({ difficulty, lives }: RoomOptions): Game => {
   const word = getRandomWord(difficulty);
   const guessedLetters: string[] = [];
+  const wrongWords: string[] = [];
   const maxLives = lives;
 
-  return { word, guessedLetters, maxLives };
+  return { word, guessedLetters, wrongWords, maxLives };
 };
