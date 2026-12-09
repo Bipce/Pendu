@@ -6,7 +6,7 @@ export const ERROR_MESSAGES: Record<RoomErrorCode | GameError, string> = {
   NOT_HOST: "Action autorisée à l'hôte uniquement.",
   GAME_ALREADY_STARTED: "Partie déjà commencée.",
   GAME_NOT_STARTED: "La partie n'a pas encore commencé.",
-  ALREADY_GUESSED: "Lettre déjà proposée.",
+  LETTER_ALREADY_GUESSED: "Lettre déjà proposée.",
   GAME_FINISHED: "Partie terminée.",
   INVALID_LETTER: "Veuillez saisir une lettre valide.",
 };

@@ -16,7 +16,7 @@ export interface PublicGame {
 
 export type GameStatus = "PLAYING" | "WON" | "LOST";
 
-export type GameError = "GAME_FINISHED" | "ALREADY_GUESSED" | "INVALID_LETTER";
+export type GameError = "GAME_FINISHED" | "LETTER_ALREADY_GUESSED" | "INVALID_LETTER";
 
 export type GameResponse = { isOk: true } | { isOk: false; error: GameError };
 

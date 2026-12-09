@@ -36,7 +36,7 @@ export const guessLetter = (game: Game, letter: string): GameResponse => {
 
   const status = getStatus(game);
   if (status !== "PLAYING") return { isOk: false, error: "GAME_FINISHED" };
-  if (game.guessedLetters.includes(normalizedLetter)) return { isOk: false, error: "ALREADY_GUESSED" };
+  if (game.guessedLetters.includes(normalizedLetter)) return { isOk: false, error: "LETTER_ALREADY_GUESSED" };
 
   game.guessedLetters.push(normalizedLetter);
 
