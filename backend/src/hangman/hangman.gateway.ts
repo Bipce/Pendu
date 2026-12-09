@@ -23,7 +23,7 @@ import type {
   SetOptionsPayload,
 } from "./hangman.socket.types";
 import { getPublicGame, guessLetter, guessWord } from "./game/game.engine";
-import type { GameAckResponse } from "./game/game.types";
+import type { Game, GameAckResponse, GameResponse } from "./game/game.types";
 
 @WebSocketGateway({ cors: { origin: "http://localhost:5173" } })
 export class HangmanGateway implements OnGatewayConnection, OnGatewayDisconnect {
@@ -128,37 +128,22 @@ export class HangmanGateway implements OnGatewayConnection, OnGatewayDisconnect 
 
   @SubscribeMessage("guess_letter")
   guessLetter(@ConnectedSocket() client: HangmanSocket, @MessageBody() data: GuessLetterPayload): GameAckResponse {
-    const roomRes = this.getPlayerRoom(client);
-    if (!roomRes.isOk) return roomRes;
-
-    const { room } = roomRes;
-    if (!room.game) return { isOk: false, error: "GAME_NOT_STARTED" };
-
-    const gameRes = guessLetter(room.game, data?.letter);
-    if (!gameRes.isOk) return gameRes;
-
-    const publicGame = getPublicGame(room.game);
-    this.server.to(room.id).emit("game_updated", publicGame);
-
-    if (publicGame.status !== "PLAYING") {
-      this.roomsService.finishGame(room);
-
-      const publicRoom = this.roomsService.getPublic(room);
-      this.server.to(room.id).emit("room_updated", publicRoom);
-    }
-
-    return { isOk: true };
+    return this.playMove(client, game => guessLetter(game, data?.letter));
   }
 
   @SubscribeMessage("guess_word")
   guessWord(@ConnectedSocket() client: HangmanSocket, @MessageBody() data: GuessWordPayload): GameAckResponse {
+    return this.playMove(client, game => guessWord(game, data?.word));
+  }
+
+  private playMove(client: HangmanSocket, callback: (game: Game) => GameResponse): GameAckResponse {
     const roomRes = this.getPlayerRoom(client);
     if (!roomRes.isOk) return roomRes;
 
     const { room } = roomRes;
     if (!room.game) return { isOk: false, error: "GAME_NOT_STARTED" };
 
-    const gameRes = guessWord(room.game, data?.word);
+    const gameRes = callback(room.game);
     if (!gameRes.isOk) return gameRes;
 
     const publicGame = getPublicGame(room.game);
