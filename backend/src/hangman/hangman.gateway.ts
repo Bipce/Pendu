@@ -16,12 +16,13 @@ import type { Player, RoomAckResponse, RoomResponse, ServerRoomResponse } from "
 import type {
   ClientToServerEvents,
   GuessLetterPayload,
+  GuessWordPayload,
   HangmanSocket,
   JoinRoomPayload,
   ServerToClientEvents,
   SetOptionsPayload,
 } from "./hangman.socket.types";
-import { getPublicGame, guessLetter } from "./game/game.engine";
+import { getPublicGame, guessLetter, guessWord } from "./game/game.engine";
 import type { GameAckResponse } from "./game/game.types";
 
 @WebSocketGateway({ cors: { origin: "http://localhost:5173" } })
@@ -134,6 +135,30 @@ export class HangmanGateway implements OnGatewayConnection, OnGatewayDisconnect 
     if (!room.game) return { isOk: false, error: "GAME_NOT_STARTED" };
 
     const gameRes = guessLetter(room.game, data?.letter);
+    if (!gameRes.isOk) return gameRes;
+
+    const publicGame = getPublicGame(room.game);
+    this.server.to(room.id).emit("game_updated", publicGame);
+
+    if (publicGame.status !== "PLAYING") {
+      this.roomsService.finishGame(room);
+
+      const publicRoom = this.roomsService.getPublic(room);
+      this.server.to(room.id).emit("room_updated", publicRoom);
+    }
+
+    return { isOk: true };
+  }
+
+  @SubscribeMessage("guess_word")
+  guessWord(@ConnectedSocket() client: HangmanSocket, @MessageBody() data: GuessWordPayload): GameAckResponse {
+    const roomRes = this.getPlayerRoom(client);
+    if (!roomRes.isOk) return roomRes;
+
+    const { room } = roomRes;
+    if (!room.game) return { isOk: false, error: "GAME_NOT_STARTED" };
+
+    const gameRes = guessWord(room.game, data?.word);
     if (!gameRes.isOk) return gameRes;
 
     const publicGame = getPublicGame(room.game);
