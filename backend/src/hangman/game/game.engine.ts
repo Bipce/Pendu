@@ -72,9 +72,11 @@ export const getPublicGame = (game: Game): PublicGame => {
   const wrongWords = game.wrongWords;
   const remainingLives = getRemainingLives(game);
   const status = getStatus(game);
+  const word = status === "PLAYING" ? null : game.word;
 
   return {
     maskedWord,
+    word,
     wrongLetters,
     wrongWords,
     remainingLives,

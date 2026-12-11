@@ -2,6 +2,7 @@ import type { RoomErrorCode } from "./room.types.ts";
 
 export interface Game {
   maskedWord: (string | null)[];
+  word: string | null;
   wrongLetters: string[];
   wrongWords: string[];
   remainingLives: number;

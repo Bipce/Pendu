@@ -9,6 +9,7 @@ export interface Game {
 
 export interface PublicGame {
   maskedWord: (string | null)[];
+  word: string | null;
   wrongLetters: string[];
   wrongWords: string[];
   remainingLives: number;
