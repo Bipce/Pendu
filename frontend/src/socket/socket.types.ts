@@ -13,6 +13,7 @@ export interface ClientToServerEvents {
   set_options: (payload: SetOptionsPayload, ack: (res: RoomAckResponse) => void) => void;
   start_game: (ack: (res: RoomAckResponse) => void) => void;
   guess_letter: (payload: GuessLetterPayload, ack: (res: GameAckResponse) => void) => void;
+  guess_word: (payload: GuessWordPayload, ack: (res: GameAckResponse) => void) => void;
 }
 
 export interface JoinRoomPayload {
@@ -21,6 +22,10 @@ export interface JoinRoomPayload {
 
 export interface GuessLetterPayload {
   letter: string;
+}
+
+export interface GuessWordPayload {
+  word: string;
 }
 
 export type SetOptionsPayload = Partial<RoomOptions>;

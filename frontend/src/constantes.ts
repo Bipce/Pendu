@@ -7,6 +7,8 @@ export const ERROR_MESSAGES: Record<RoomErrorCode | GameError, string> = {
   GAME_ALREADY_STARTED: "Partie déjà commencée.",
   GAME_NOT_STARTED: "La partie n'a pas encore commencé.",
   LETTER_ALREADY_GUESSED: "Lettre déjà proposée.",
+  WORD_ALREADY_GUESSED: "Mot déjà proposé.",
   GAME_FINISHED: "Partie terminée.",
   INVALID_LETTER: "Veuillez saisir une lettre valide.",
+  INVALID_WORD: "Veuillez saisir un mot valide.",
 };

@@ -1,7 +1,13 @@
 import { create } from "zustand";
 import { socket } from "../socket/socket.ts";
 import type { Player, Room, RoomAckResponse, RoomResponse } from "../types/room.types.ts";
-import type { AuthPayload, GuessLetterPayload, JoinRoomPayload, SetOptionsPayload } from "../socket/socket.types.ts";
+import type {
+  AuthPayload,
+  GuessLetterPayload,
+  GuessWordPayload,
+  JoinRoomPayload,
+  SetOptionsPayload,
+} from "../socket/socket.types.ts";
 import type { Game, GameAckResponse } from "../types/game.types.ts";
 
 interface HangmanData {
@@ -19,6 +25,7 @@ interface HangmanActions {
   setOptions: (roomOptions: SetOptionsPayload) => Promise<RoomAckResponse>;
   startGame: () => Promise<RoomAckResponse>;
   guessLetter: (data: GuessLetterPayload) => Promise<GameAckResponse>;
+  guessWord: (data: GuessWordPayload) => Promise<GameAckResponse>;
 }
 
 type HangmanState = HangmanData & HangmanActions;
@@ -63,5 +70,9 @@ export const useHangmanStore = create<HangmanState>(set => ({
 
   guessLetter: async data => {
     return socket.emitWithAck("guess_letter", data);
+  },
+
+  guessWord: async data => {
+    return socket.emitWithAck("guess_word", data);
   },
 }));
